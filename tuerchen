@@ -1,0 +1,8 @@
+#!/bin/sh
+# Startet tuerchen.py und legt beim ersten Aufruf die Python-Umgebung an.
+cd "$(dirname "$0")" || exit 1
+if [ ! -x .venv/bin/python ]; then
+  echo "Richte Python-Umgebung ein (nur beim ersten Mal)…"
+  python3 -m venv .venv && .venv/bin/pip install --quiet cryptography || exit 1
+fi
+exec .venv/bin/python tuerchen.py "$@"

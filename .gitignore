@@ -1,0 +1,5 @@
+# Unverschlüsselte Inhalte bleiben auf deinem Rechner!
+content/
+.venv/
+.DS_Store
+VORSCHLAEGE.md

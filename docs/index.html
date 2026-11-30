@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c2a1e">
+  <title>Adventskalender 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main>
+    <header>
+      <p class="eyebrow">Für Emma · 2026</p>
+      <h1>Adventskalender</h1>
+      <p id="countdown" class="countdown"></p>
+    </header>
+
+    <form id="login" class="login" hidden>
+      <p>Hier ist etwas nur für dich. Kennst du das Passwort?</p>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Passwort" required>
+      <button type="submit">Öffnen ✨</button>
+      <p id="login-error" class="error" hidden>Hmm, das war's nicht 🙈</p>
+    </form>
+
+    <p id="message" class="message" hidden></p>
+
+    <div id="grid" class="grid" hidden></div>
+  </main>
+
+  <dialog id="door-dialog">
+    <button class="close" type="button" aria-label="Schließen">×</button>
+    <p id="door-date" class="eyebrow"></p>
+    <div id="door-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
