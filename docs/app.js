@@ -141,30 +141,113 @@ function showDay(n, day) {
     img.alt = "";
     body.append(img);
   }
-  if (day.title) {
-    const h = document.createElement("h2");
-    h.textContent = day.title;
-    body.append(h);
-  }
-  for (const para of (day.text || "").split(/\n\s*\n/)) {
-    if (!para.trim()) continue;
-    const p = document.createElement("p");
-    para.trim().split("\n").forEach((line, i) => {
-      if (i) p.append(document.createElement("br"));
-      p.append(line);
-    });
-    body.append(p);
-  }
+  if (day.title) body.append(el("h2", "", day.title));
+  body.append(...paragraphs(day.text));
   for (const src of day.audio || []) {
     const audio = document.createElement("audio");
     audio.controls = true;
     audio.src = src;
     body.append(audio);
   }
+  if (day.coupon) body.append(renderCoupon(day.coupon, n));
+  if (day.quiz) body.append(renderQuiz(day.quiz));
 
   const dialog = $("#door-dialog");
   dialog.showModal();
   dialog.scrollTop = 0;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function paragraphs(text) {
+  return (text || "").split(/\n\s*\n/).filter((para) => para.trim()).map((para) => {
+    const p = document.createElement("p");
+    para.trim().split("\n").forEach((line, i) => {
+      if (i) p.append(document.createElement("br"));
+      p.append(line);
+    });
+    return p;
+  });
+}
+
+function renderCoupon(coupon, n) {
+  const ticket = el("div", "ticket");
+  const main = el("div", "ticket-main");
+  main.append(el("p", "ticket-label", "Gutschein"), el("h3", "", coupon.title), ...paragraphs(coupon.text));
+  if (coupon.valid) main.append(el("p", "ticket-valid", `Gültig bis ${coupon.valid}`));
+  const stub = el("div", "ticket-stub");
+  stub.append(el("span", "", "Nr."), el("strong", "", String(n)));
+  ticket.append(main, stub);
+  return ticket;
+}
+
+function renderQuiz(quiz) {
+  const wrap = el("div", "quiz");
+  if (quiz.title) wrap.append(el("h2", "", quiz.title));
+  wrap.append(...paragraphs(quiz.intro));
+  const box = el("div", "quiz-box");
+  wrap.append(box);
+  const total = quiz.questions.length;
+  let i = 0;
+  let score = 0;
+
+  function question() {
+    const q = quiz.questions[i];
+    const list = el("div", "quiz-answers");
+    box.replaceChildren(el("p", "quiz-progress", `Frage ${i + 1} von ${total}`), el("h3", "", q.q), list);
+    q.answers.forEach((text, idx) => {
+      const button = el("button", "quiz-answer", text);
+      button.type = "button";
+      button.addEventListener("click", () => answer(idx, list, q));
+      list.append(button);
+    });
+  }
+
+  function answer(idx, list, q) {
+    [...list.children].forEach((button, j) => {
+      button.disabled = true;
+      if (j === q.correct) button.classList.add("right");
+      else if (j === idx) button.classList.add("wrong");
+    });
+    const right = idx === q.correct;
+    if (right) score++;
+    box.append(el("p", "quiz-feedback", right ? "Richtig! 🎉" : "Knapp daneben 🙈"));
+    if (q.note) box.append(el("p", "quiz-note", q.note));
+    const next = el("button", "quiz-next", i + 1 < total ? "Weiter" : "Zum Ergebnis");
+    next.type = "button";
+    next.addEventListener("click", () => {
+      i++;
+      if (i < total) question();
+      else result();
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    box.append(next);
+    next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function result() {
+    let verdict = "Hmm … da müssen wir wohl noch mehr Zeit zusammen verbringen 😏";
+    if (score === total) verdict = "Perfekt! Niemand kennt uns so gut wie du 💛";
+    else if (score >= total / 2) verdict = "Sehr gut! Fast alles gewusst 😊";
+    const again = el("button", "quiz-next secondary", "Nochmal spielen");
+    again.type = "button";
+    again.addEventListener("click", () => { i = 0; score = 0; question(); });
+    box.replaceChildren(
+      el("p", "quiz-progress", "Ergebnis"),
+      el("p", "quiz-score", `${score} von ${total}`),
+      el("p", "quiz-verdict", verdict),
+      ...paragraphs(quiz.outro),
+      again,
+    );
+  }
+
+  question();
+  return wrap;
 }
 
 function setupDialog() {

@@ -158,6 +158,99 @@ dialog h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.7rem; margin: 
 dialog p { line-height: 1.6; margin: 0 0 12px; }
 dialog img { display: block; width: 100%; border-radius: 12px; margin: 0 0 16px; }
 dialog audio { width: 100%; margin-top: 8px; }
+dialog h3 { font-family: "Fraunces", Georgia, serif; font-size: 1.35rem; margin: 0 0 10px; line-height: 1.25; }
+
+/* Gutschein */
+.ticket {
+  display: flex;
+  margin: 8px 0 4px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--red), var(--red-2));
+  color: var(--cream);
+  box-shadow: 0 10px 24px rgba(140, 31, 26, 0.3);
+}
+.ticket-main {
+  flex: 1;
+  margin: 8px;
+  padding: 16px 16px 6px;
+  border: 1.5px dashed rgba(233, 185, 73, 0.7);
+  border-radius: 10px;
+}
+.ticket-main p { margin-bottom: 10px; }
+.ticket-label {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ticket-valid { font-size: 0.85rem; opacity: 0.85; }
+.ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  border-left: 2px dashed rgba(246, 239, 228, 0.5);
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(135deg, #f3d27a, var(--gold));
+  color: var(--red-2);
+}
+.ticket-stub::before, .ticket-stub::after {
+  content: "";
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cream);
+}
+.ticket-stub::before { top: -10px; }
+.ticket-stub::after { bottom: -10px; }
+.ticket-stub span { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.ticket-stub strong { font-family: "Fraunces", Georgia, serif; font-size: 1.8rem; line-height: 1; }
+
+/* Quiz */
+.quiz-box {
+  margin-top: 8px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: #efe4d2;
+}
+.quiz-progress {
+  color: var(--red);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.quiz-answers { display: grid; gap: 8px; margin-bottom: 12px; }
+.quiz-answer, .quiz-next {
+  font: inherit;
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.quiz-answer { border: 1.5px solid #d9c9ae; background: #fffaf2; color: var(--ink); }
+.quiz-answer:disabled { cursor: default; opacity: 0.6; }
+.quiz-answer.right { background: var(--green); border-color: var(--green); color: #fff; opacity: 1; }
+.quiz-answer.wrong { background: var(--red); border-color: var(--red); color: #fff; opacity: 1; }
+.quiz-feedback { font-weight: 700; }
+.quiz-note { font-style: italic; }
+.quiz-next {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+.quiz-next.secondary { background: var(--green); margin-top: 8px; }
+.quiz-score { font-family: "Fraunces", Georgia, serif; font-size: 2.6rem; font-weight: 700; margin: 0; color: var(--green-2); }
+.quiz-verdict { font-weight: 600; }
 
 .close {
   position: absolute;
@@ -173,6 +266,9 @@ dialog audio { width: 100%; margin-top: 8px; }
   line-height: 1;
   cursor: pointer;
 }
+
+dialog button:focus { outline: none; }
+dialog button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 @keyframes pop { from { transform: scale(0.9); opacity: 0; } }
 

@@ -10,6 +10,11 @@ Online liegt nur unlesbarer Datensalat. Jedes Türchen öffnet sich erst an sein
    - `text.txt`: Die erste Zeile mit `# ` wird zur Überschrift. Leerzeilen trennen Absätze.
    - Fotos (`.jpg`, `.png`, `.heic`, `.gif`): Sie werden automatisch verkleinert.
    - Sprachnachrichten (`.m4a`, `.mp3`), optional.
+   - `gutschein.txt`: wird als Ticket angezeigt (Vorlage in `vorlagen/`).
+   - `quiz.txt`: ein Quiz mit mehreren Fragen (Vorlage in `vorlagen/`).
+     Antworten beginnen mit `- `, die richtige mit `* `, eine Auflösung mit `> `.
+
+   Alles lässt sich kombinieren, z. B. ein Foto mit Text und Gutschein am selben Tag.
 3. Im Terminal ausführen:
    ```sh
    ./tuerchen
