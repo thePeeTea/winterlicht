@@ -2,6 +2,9 @@ const YEAR = 2026;
 // Durcheinander wie bei einem echten Adventskalender.
 const ORDER = [7, 15, 2, 21, 11, 4, 18, 9, 23, 1, 13, 6, 20, 16, 3, 10, 24, 8, 14, 19, 5, 12, 22, 17];
 const DAY = 86400000;
+// Unterschiedlich große Türchen; 24 ist das große in der Mitte.
+const WIDE = [3, 6, 8, 11, 12, 15, 17, 19, 22];
+const RIBBON = [1, 5, 9, 14, 20, 24];
 
 const $ = (s) => document.querySelector(s);
 
@@ -91,9 +94,11 @@ function renderGrid() {
     else if (opened.has(n)) door.classList.add("opened");
     else door.classList.add("ready");
     if (left === 0) door.classList.add("today");
+    door.classList.add(`p${n % 6}`);
     if (n === 24) door.classList.add("big");
-    else if (n % 2) door.classList.add("red");
-    door.innerHTML = `<span class="leaf"><span class="num">${n}</span></span>`;
+    else if (WIDE.includes(n)) door.classList.add("wide");
+    if (RIBBON.includes(n)) door.classList.add("ribbon");
+    door.innerHTML = `<span class="leaf"><span class="tag">${n}</span></span>`;
     door.addEventListener("click", () => openDoor(n, door));
     return door;
   }));

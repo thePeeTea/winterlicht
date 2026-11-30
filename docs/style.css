@@ -76,64 +76,176 @@ h1 {
 .error { color: #f3a39b; margin: 0; }
 
 /* Türchen */
+main { container-type: inline-size; }
+
 .grid {
+  --cols: 4;
+  --gap: 10px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  perspective: 900px;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  --ratio: 1.2;
+  grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * var(--ratio));
+  grid-auto-flow: dense;
+  gap: var(--gap);
+  perspective: 1000px;
 }
 .grid[hidden] { display: none; }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
+@media (min-width: 640px) { .grid { --cols: 6; --gap: 14px; --ratio: 1; } }
 
 .door {
   position: relative;
-  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+  /* Das Fach hinter dem Türchen */
+  background: radial-gradient(circle at 50% 55%, rgba(232, 176, 75, 0.28), rgba(0, 0, 0, 0.55) 70%);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
   cursor: pointer;
   font: inherit;
 }
+.door.wide { grid-column: span 2; }
+.door.big { grid-column: span 2; grid-row: span 2; }
 
 .leaf {
+  --paper: var(--green);
+  --paper-2: var(--green-2);
+  --pattern: none;
+  --ribbon: var(--gold);
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(145deg, var(--green), var(--green-2));
-  color: var(--cream);
+  overflow: hidden;
+  border-radius: 10px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 45%, rgba(0, 0, 0, 0.18)),
+    var(--pattern),
+    linear-gradient(145deg, var(--paper), var(--paper-2));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+  color: var(--ink);
   transform-origin: left center;
-  transition: transform 0.6s cubic-bezier(.3, .7, .3, 1), box-shadow 0.3s;
+  transition: transform 0.7s cubic-bezier(.3, .7, .3, 1), box-shadow 0.3s, filter 0.3s;
+}
+.tag { transition: opacity 0.25s; }
+
+/* Geschenkband quer über manche Türchen */
+.door.ribbon .leaf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 6px), var(--ribbon) calc(50% - 6px), var(--ribbon) calc(50% + 6px), transparent calc(50% + 6px)),
+    linear-gradient(transparent calc(50% - 6px), var(--ribbon) calc(50% - 6px), var(--ribbon) calc(50% + 6px), transparent calc(50% + 6px));
+  opacity: 0.9;
 }
 
-.num { font-family: "Fraunces", Georgia, serif; font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 500; }
+/* Geschenkanhänger mit der Zahl */
+.tag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.1em;
+  height: 2.1em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), inset 0 0 0 2px rgba(255, 255, 255, 0.6), inset 0 0 0 3.5px var(--gold-soft);
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.2rem, 5.4vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--red-2);
+}
+.door.big .tag { font-size: clamp(1.8rem, 9vw, 3rem); }
 
-.door.locked .leaf { opacity: 0.55; }
-.door.ready .leaf { border-color: var(--gold); box-shadow: 0 0 18px var(--gold-soft); }
+/* Muster */
+.p0 .leaf { /* rot mit goldenen Punkten */
+  --paper: var(--red); --paper-2: var(--red-2);
+  --pattern: radial-gradient(rgba(232, 176, 75, 0.55) 2px, transparent 2.5px) 0 0 / 14px 14px;
+}
+.p1 .leaf { /* grün gestreift */
+  --pattern: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 14px);
+  --ribbon: var(--red);
+}
+.p2 .leaf { /* Packpapier mit roten Sternen */
+  --paper: #c99a63; --paper-2: #a87a46;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M7 2l1.5 3.4 3.7.3-2.8 2.4.9 3.6L7 9.8 3.7 11.7l.9-3.6L1.8 5.7l3.7-.3z' fill='%23a3271f' fill-opacity='.55'/%3E%3Cpath d='M21 16l1.5 3.4 3.7.3-2.8 2.4.9 3.6-3.3-1.9-3.3 1.9.9-3.6-2.8-2.4 3.7-.3z' fill='%23fff' fill-opacity='.35'/%3E%3C/svg%3E") 0 0 / 28px 28px;
+  --ribbon: var(--red);
+}
+.p3 .leaf { /* dunkelgrün mit Schneeflocken */
+  --paper: #1f5a3e; --paper-2: #123726;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cg stroke='%23fff' stroke-opacity='.3' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M9 3v12M3.8 6l10.4 6M3.8 12l10.4-6'/%3E%3Cpath d='M25 20v9M21.1 22.2l7.8 4.6M21.1 26.8l7.8-4.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 34px 34px;
+}
+.p4 .leaf { /* Zuckerstange */
+  --paper: #f3e9da; --paper-2: #e2d3bd;
+  --pattern: repeating-linear-gradient(45deg, rgba(192, 53, 43, 0.85) 0 7px, transparent 7px 18px);
+  --ribbon: var(--green);
+}
+.p5 .leaf { /* rot kariert */
+  --paper: var(--red); --paper-2: var(--red-2);
+  --pattern:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 8px, transparent 8px 16px);
+}
+.door.big .leaf { /* Heiligabend in Gold */
+  --paper: #f3d27a; --paper-2: #d99a2b;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M10 4l1.2 4.8L16 10l-4.8 1.2L10 16l-1.2-4.8L4 10l4.8-1.2z' fill='%23fff' fill-opacity='.45'/%3E%3Cpath d='M30 24l.8 3.2 3.2.8-3.2.8-.8 3.2-.8-3.2-3.2-.8 3.2-.8z' fill='%23fff' fill-opacity='.35'/%3E%3C/svg%3E") 0 0 / 40px 40px;
+  --ribbon: var(--red);
+}
+
+.door.locked .leaf { filter: saturate(0.75) brightness(0.88); }
+.door.ready .leaf { box-shadow: inset 0 0 0 2px var(--gold), 0 0 16px var(--gold-soft); }
 .door.today .leaf { animation: glow 2.4s ease-in-out infinite; }
-.door.opened .leaf { transform: rotateY(-62deg); }
+.door.today::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 2;
+  border-radius: 13px;
+  border: 2px dashed var(--gold);
+  pointer-events: none;
+  animation: spin-dash 1.2s linear infinite;
+  opacity: 0.7;
+}
+.door.opened .leaf, .door.opening .leaf {
+  transform: rotateY(-75deg);
+  filter: brightness(0.7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.door.opened .tag, .door.opening .tag { opacity: 0; }
+.door.opening .leaf { transition-duration: 0.45s; }
+.door.opened .leaf { z-index: 1; }
 .door.opened::after {
-  content: "★";
+  content: "★\A" attr(data-n);
+  white-space: pre;
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
+  padding-left: 22%;
+  line-height: 1.1;
+  text-align: center;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  font-weight: 700;
   color: var(--gold);
-  font-size: 1.4rem;
+  text-shadow: 0 0 12px rgba(232, 176, 75, 0.6);
 }
-.door.opened .leaf { z-index: 1; }
-.door.opening .leaf { transform: rotateY(-62deg); }
-.door.red .leaf { background: linear-gradient(145deg, var(--red), var(--red-2)); }
-.door.big .leaf { background: linear-gradient(145deg, #f3d27a, var(--gold)); color: var(--red-2); }
 .door.shake { animation: shake 0.4s; }
+
+@media (hover: hover) {
+  .door.ready:hover .leaf { transform: rotateY(-14deg); }
+}
 
 .door:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 @keyframes glow {
-  50% { box-shadow: 0 0 28px rgba(232, 176, 75, 0.7); }
+  50% { box-shadow: inset 0 0 0 2px var(--gold), 0 0 30px rgba(232, 176, 75, 0.8); }
+}
+@keyframes spin-dash {
+  50% { border-color: #fff3d6; }
 }
 @keyframes shake {
   25% { transform: translateX(-5px); }
