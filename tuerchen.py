@@ -28,7 +28,9 @@ CHECK = "emma"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
          ".heic": "image/heic", ".webp": "image/webp", ".gif": "image/gif"}
 AUDIO = {".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg"}
-SPECIAL = {"gutschein.txt", "quiz.txt"}
+SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt"}
+# Gesichter für das Spiel, werden nicht als normale Fotos angezeigt.
+FACES = {"spieler", "geist"}
 
 
 def b64(data):
@@ -100,6 +102,59 @@ def image_uri(file):
             return data_uri(IMAGE[ext], file.read_bytes())
 
 
+def face_uri(file):
+    """Schneidet die Mitte quadratisch aus und verkleinert sie auf 256 px."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "gesicht.jpg"
+        try:
+            info = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(file)],
+                                  check=True, capture_output=True, text=True).stdout
+            w, h = (int(re.search(rf"{k}: (\d+)", info).group(1)) for k in ("pixelWidth", "pixelHeight"))
+            side = min(w, h)
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "85",
+                            "-c", str(side), str(side), "-Z", "256", str(file), "--out", str(out)],
+                           check=True, capture_output=True)
+            return data_uri("image/jpeg", out.read_bytes())
+        except (OSError, subprocess.CalledProcessError, AttributeError):
+            print(f"  ! {file.name} konnte nicht zugeschnitten werden, nehme das Original")
+            return data_uri(IMAGE[file.suffix.lower()], file.read_bytes())
+
+
+def read_game(file, faces, n):
+    """Kopf mit Titel, "Spieler:"/"Geist:" und Einleitung, dann "=== Ziel" und "=== Karte".
+    Kartenzeilen dürfen hinten " | Ort | km/h" tragen."""
+    parts = re.split(r"^=== *(\w+) *$", file.read_text(encoding="utf-8").strip(), flags=re.M)
+    sections = {name.lower(): body.strip() for name, body in zip(parts[1::2], parts[2::2])}
+    head = parts[0].strip().splitlines()
+    title = head.pop(0)[2:].strip() if head and head[0].startswith("# ") else ""
+    names = {"spieler": "", "geist": ""}
+    intro = []
+    for line in head:
+        key, _, value = line.partition(":")
+        if key.strip().lower() in names and value.strip():
+            names[key.strip().lower()] = value.strip()
+        else:
+            intro.append(line)
+    rows, labels, zones = [], {}, {}
+    for line in sections.get("karte", "").splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if not cells[0]:
+            continue
+        if len(cells) > 1 and cells[1]:
+            labels[str(len(rows))] = cells[1]
+        if len(cells) > 2 and cells[2]:
+            zones[str(len(rows))] = int(cells[2])
+        rows.append(cells[0])
+    if not rows or len({len(r) for r in rows}) != 1:
+        sys.exit(f"Türchen {n}: Die Karte in spiel.txt fehlt oder ihre Zeilen sind unterschiedlich lang.")
+    return {
+        "title": title, "intro": "\n".join(intro).strip(), "goal": sections.get("ziel", ""),
+        "playerName": names["spieler"] or "Du", "ghostName": names["geist"] or "Der Geist",
+        "player": faces.get("spieler"), "ghost": faces.get("geist"),
+        "map": rows, "labels": labels, "zones": zones,
+    }
+
+
 def read_text(folder):
     files = sorted(f for f in folder.iterdir()
                    if f.suffix.lower() in (".txt", ".md") and f.name.lower() not in SPECIAL)
@@ -157,13 +212,16 @@ def build_day(folder, n):
     files = sorted(f for f in folder.iterdir() if not f.name.startswith("."))
     names = {f.name.lower(): f for f in files}
     title, text = read_text(folder)
-    images = [image_uri(f) for f in files if f.suffix.lower() in IMAGE]
+    images = [image_uri(f) for f in files if f.suffix.lower() in IMAGE and f.stem.lower() not in FACES]
+    faces = {f.stem.lower(): face_uri(f) for f in files if f.suffix.lower() in IMAGE and f.stem.lower() in FACES}
     audio = [data_uri(AUDIO[f.suffix.lower()], f.read_bytes()) for f in files if f.suffix.lower() in AUDIO]
     coupon = read_coupon(names["gutschein.txt"]) if "gutschein.txt" in names else None
     quiz = read_quiz(names["quiz.txt"], n) if "quiz.txt" in names else None
-    if not (title or text or images or audio or coupon or quiz):
+    game = read_game(names["spiel.txt"], faces, n) if "spiel.txt" in names else None
+    if not (title or text or images or audio or coupon or quiz or game):
         return None
-    return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz}
+    return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
+            "game": game}
 
 
 def main():

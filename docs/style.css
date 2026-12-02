@@ -405,3 +405,213 @@ dialog button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Spiel */
+.game-dialog {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  border-radius: 0;
+  background: #2a3446;
+  color: var(--cream);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game-dialog[open] { display: flex; flex-direction: column; animation: none; }
+.game-hud {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 8px 6px 12px;
+  background: #323f56;
+  border-bottom: 1px solid var(--gold-soft);
+}
+.game-hearts { display: flex; gap: 2px; font-size: 1.1rem; color: var(--red); }
+.game-heart.lost { opacity: 0.25; }
+.game-limit {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--red);
+  color: #111;
+  font-weight: 800;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+.game-limit.change { animation: limit-change 0.7s ease; }
+@keyframes limit-change { 30% { transform: scale(1.6) rotate(-8deg); } 60% { transform: scale(0.9); } }
+.game-place {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.game-stats { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.game-score { color: var(--gold); font-size: 1.05rem; }
+.game-cookies { color: var(--muted); font-size: 0.7rem; }
+.game-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--cream);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.game-stage { position: relative; flex: 1; min-height: 0; touch-action: none; }
+.game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.game-toast, .game-banner {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.game-toast { top: 12px; transform: translate(-50%, -12px); }
+.game-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.game-banner {
+  top: 40%;
+  transform: translate(-50%, 0) scale(0.9);
+  background: #b85a50;
+  color: #fff;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.2rem;
+  border-radius: 16px;
+}
+.game-banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.game-overlay {
+  z-index: 3;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(30, 42, 66, 0.6);
+}
+.game-overlay[hidden] { display: none; }
+
+/* Steuerkreuz im Handheld-Stil: ein Kreuz aus einem Stück */
+.game-pad {
+  --arm: 62px;
+  position: absolute;
+  left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  display: none;
+  grid-template: repeat(3, var(--arm)) / repeat(3, var(--arm));
+  padding: 14px; /* unsichtbarer Rand, zählt mit zur Tastfläche */
+  touch-action: none;
+  transform: translateX(-50%);
+  z-index: 2;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+@media (pointer: coarse) { .game-pad { display: grid; } }
+.game-pad-btn, .game-pad-mid {
+  background: linear-gradient(160deg, #3a3a3f, #232326);
+}
+.game-pad-btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #17171a;
+  font-size: 1rem;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+.game-pad-btn.up    { grid-area: 1 / 2; border-radius: 9px 9px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12); }
+.game-pad-btn.left  { grid-area: 2 / 1; border-radius: 9px 0 0 9px; box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.1); }
+.game-pad-btn.right { grid-area: 2 / 3; border-radius: 0 9px 9px 0; box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.35); }
+.game-pad-btn.down  { grid-area: 3 / 2; border-radius: 0 0 9px 9px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35); }
+.game-pad-btn.on { background: linear-gradient(160deg, #2a2a2e, #18181a); color: var(--gold); text-shadow: 0 0 8px rgba(232, 176, 75, 0.8); }
+.game-pad-mid {
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.game-pad-knob {
+  grid-area: 2 / 2;
+  place-self: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffe3a3, var(--gold));
+  box-shadow: 0 0 14px rgba(232, 176, 75, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.game-pad-knob.on { opacity: 0.9; }
+.game-pad-mid::after {
+  content: "";
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #1c1c1f, #2e2e33);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.game-card {
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  margin: auto;
+  padding: 24px 20px 20px;
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+.game-card h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.7rem; margin: 6px 0 12px; line-height: 1.2; }
+.game-card p { line-height: 1.55; margin: 0 0 12px; }
+.game-card .eyebrow { color: var(--red); }
+.game-result { display: flex; justify-content: center; gap: 18px; margin: 0 0 14px; }
+.game-result div { text-align: center; }
+.game-result dt { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); font-weight: 700; }
+.game-result dd { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: 1.4rem; font-weight: 700; color: var(--green-2); }
+.game-btn {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.game-btn.secondary { background: var(--green); }

@@ -156,6 +156,7 @@ function showDay(n, day) {
   }
   if (day.coupon) body.append(renderCoupon(day.coupon, n));
   if (day.quiz) body.append(renderQuiz(day.quiz));
+  if (day.game) body.append(renderGame(day.game));
 
   const dialog = $("#door-dialog");
   dialog.showModal();
@@ -252,6 +253,17 @@ function renderQuiz(quiz) {
   }
 
   question();
+  return wrap;
+}
+
+function renderGame(game) {
+  const wrap = el("div", "game-start");
+  if (game.title) wrap.append(el("h2", "", game.title));
+  wrap.append(...paragraphs(game.intro));
+  const button = el("button", "quiz-next", "Spiel starten 🎮");
+  button.type = "button";
+  button.addEventListener("click", () => window.Labyrinth.start(game));
+  wrap.append(button);
   return wrap;
 }
 
