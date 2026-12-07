@@ -9,7 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <style>html { background: #0c2a1e; } body { visibility: hidden; }</style>
+  <script>
+    // Skripte und Styles immer in der aktuellen Version laden: version.json wird nie
+    // zwischengespeichert, die Versionsnummer zwingt den Browser zu frischen Dateien.
+    fetch("version.json", { cache: "no-cache" })
+      .then((res) => res.json())
+      .catch(() => ({ v: Date.now() }))
+      .then(({ v }) => {
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = `style.css?v=${v}`;
+        css.onload = css.onerror = () => { document.body.style.visibility = "visible"; };
+        document.head.append(css);
+        for (const name of ["game.js", "coloring.js", "app.js"]) {
+          const script = document.createElement("script");
+          script.src = `${name}?v=${v}`;
+          script.async = false;
+          document.body.append(script);
+        }
+      });
+  </script>
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -41,8 +61,5 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="game.js"></script>
-  <script src="coloring.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>

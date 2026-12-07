@@ -240,6 +240,15 @@ def build_day(folder, n):
             "game": game, "coloring": coloring}
 
 
+def update_version():
+    """Schreibt eine Versionsnummer aus dem Inhalt von Code und Styles nach docs/version.json.
+    Die Startseite hängt sie an die Dateien, damit Handys nie eine alte Version nutzen."""
+    digest = hashlib.sha256()
+    for file in sorted(ROOT.joinpath("docs").glob("*.js")) + [ROOT / "docs" / "style.css"]:
+        digest.update(file.read_bytes())
+    (ROOT / "docs" / "version.json").write_text(json.dumps({"v": digest.hexdigest()[:10]}))
+
+
 def main():
     force = "--alle" in sys.argv
     if not CONTENT.exists():
@@ -259,6 +268,7 @@ def main():
             continue
         out.write_text(json.dumps(encrypt(key, json.dumps(day))))
         print(f"  ✓ Türchen {n} verschlüsselt ({out.stat().st_size // 1024} KB)")
+    update_version()
     print("Fertig.")
 
 
