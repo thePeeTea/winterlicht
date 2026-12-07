@@ -155,6 +155,21 @@ def read_game(file, faces, n):
     }
 
 
+def read_coloring(folder):
+    """Ausmalseiten aus malbuch/: SVG (Titel aus <title>) oder Schwarz-Weiß-PNG
+    (Titel aus dem Dateinamen ohne führende Nummer), sortiert nach Dateiname."""
+    pages = []
+    for file in sorted(folder.iterdir(), key=lambda f: f.name):
+        if file.suffix.lower() == ".svg":
+            svg = file.read_text(encoding="utf-8")
+            title = re.search(r"<title>(.*?)</title>", svg, re.S)
+            pages.append({"title": title.group(1).strip() if title else file.stem, "svg": svg})
+        elif file.suffix.lower() == ".png":
+            title = re.sub(r"^\d+[\s._-]*", "", file.stem)
+            pages.append({"title": title, "image": data_uri("image/png", file.read_bytes())})
+    return {"pages": pages} if pages else None
+
+
 def read_text(folder):
     files = sorted(f for f in folder.iterdir()
                    if f.suffix.lower() in (".txt", ".md") and f.name.lower() not in SPECIAL)
@@ -218,10 +233,11 @@ def build_day(folder, n):
     coupon = read_coupon(names["gutschein.txt"]) if "gutschein.txt" in names else None
     quiz = read_quiz(names["quiz.txt"], n) if "quiz.txt" in names else None
     game = read_game(names["spiel.txt"], faces, n) if "spiel.txt" in names else None
-    if not (title or text or images or audio or coupon or quiz or game):
+    coloring = read_coloring(folder / "malbuch") if (folder / "malbuch").is_dir() else None
+    if not (title or text or images or audio or coupon or quiz or game or coloring):
         return None
     return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
-            "game": game}
+            "game": game, "coloring": coloring}
 
 
 def main():

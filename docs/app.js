@@ -157,6 +157,7 @@ function showDay(n, day) {
   if (day.coupon) body.append(renderCoupon(day.coupon, n));
   if (day.quiz) body.append(renderQuiz(day.quiz));
   if (day.game) body.append(renderGame(day.game));
+  if (day.coloring) body.append(renderColoring(day.coloring, day.title, n));
 
   const dialog = $("#door-dialog");
   dialog.showModal();
@@ -175,9 +176,21 @@ function paragraphs(text) {
     const p = document.createElement("p");
     para.trim().split("\n").forEach((line, i) => {
       if (i) p.append(document.createElement("br"));
-      p.append(line);
+      p.append(...linkify(line));
     });
     return p;
+  });
+}
+
+// Macht https-Links im Text anklickbar (z. B. ein Song auf Spotify).
+function linkify(line) {
+  return line.split(/(https:\/\/\S+)/).filter(Boolean).map((part) => {
+    if (!part.startsWith("https://")) return part;
+    const a = el("a", "", "Hier anhören ▶");
+    a.href = part;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
   });
 }
 
@@ -265,6 +278,13 @@ function renderGame(game) {
   button.addEventListener("click", () => window.Labyrinth.start(game));
   wrap.append(button);
   return wrap;
+}
+
+function renderColoring(coloring, title, n) {
+  const button = el("button", "quiz-next", "Malbuch öffnen 🎨");
+  button.type = "button";
+  button.addEventListener("click", () => window.Malbuch.start({ title, pages: coloring.pages }, `malbuch-${n}`));
+  return button;
 }
 
 function setupDialog() {
