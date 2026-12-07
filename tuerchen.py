@@ -259,7 +259,7 @@ def main():
                   if d.is_dir() and re.fullmatch(r"\d{1,2}", d.name) and 1 <= int(d.name) <= 24)
     for n, folder in days:
         out = OUT / f"{n:02d}.json"
-        newest = max([folder.stat().st_mtime] + [f.stat().st_mtime for f in folder.iterdir()])
+        newest = max([folder.stat().st_mtime] + [f.stat().st_mtime for f in folder.rglob("*")])
         if not force and out.exists() and out.stat().st_mtime >= newest:
             continue
         day = build_day(folder, n)
