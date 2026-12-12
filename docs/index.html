@@ -22,7 +22,7 @@
         css.href = `style.css?v=${v}`;
         css.onload = css.onerror = () => { document.body.style.visibility = "visible"; };
         document.head.append(css);
-        for (const name of ["game.js", "coloring.js", "app.js"]) {
+        for (const name of ["game.js", "coloring.js", "puzzle.js", "app.js"]) {
           const script = document.createElement("script");
           script.src = `${name}?v=${v}`;
           script.async = false;

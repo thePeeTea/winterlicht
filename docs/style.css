@@ -898,3 +898,73 @@ dialog button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
   pointer-events: none;
 }
 .mb-loading[hidden] { display: none; }
+
+/* Tausch-Puzzle */
+.puzzle { margin-top: 18px; }
+.puzzle-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 3px;
+  width: 100%;
+  margin: 12px 0 8px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--green);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: gap 0.5s ease, padding 0.5s ease;
+}
+.puzzle-tile {
+  border-radius: 6px;
+  background-image: var(--photo);
+  background-repeat: no-repeat;
+  cursor: pointer;
+  transition: border-radius 0.5s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.puzzle-tile.selected {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 3px var(--gold), 0 4px 14px rgba(0, 0, 0, 0.35);
+  filter: brightness(1.08);
+}
+.puzzle-tile.locked { cursor: default; border-radius: 2px; }
+.puzzle-board::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 11px;
+  background: var(--photo) center / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.puzzle-board.peek::after { opacity: 1; }
+.puzzle-board.solved { gap: 0; padding: 0; overflow: hidden; background: transparent; }
+.puzzle-board.solved .puzzle-tile { border-radius: 0; cursor: default; }
+.puzzle-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.puzzle-status { margin: 0; font-weight: 600; font-size: 0.95rem; }
+.puzzle-peek {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.07);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.puzzle-done {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  animation: puzzle-in 0.6s ease both;
+}
+.puzzle-done p:first-child { margin-top: 0; }
+.puzzle-done p:last-child { margin-bottom: 0; }
+@keyframes puzzle-in { from { opacity: 0; transform: translateY(8px); } }

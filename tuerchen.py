@@ -28,9 +28,11 @@ CHECK = "emma"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
          ".heic": "image/heic", ".webp": "image/webp", ".gif": "image/gif"}
 AUDIO = {".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg"}
-SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt"}
+SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt"}
 # Gesichter für das Spiel, werden nicht als normale Fotos angezeigt.
 FACES = {"spieler", "geist"}
+# Das Puzzle-Foto wird zerschnitten statt normal angezeigt.
+PUZZLE = "puzzle"
 
 
 def b64(data):
@@ -223,21 +225,44 @@ def read_quiz(file, n):
     return {"title": title, "intro": "\n\n".join(intro), "questions": questions, "outro": "\n\n".join(outro)}
 
 
+def read_puzzle(files, names):
+    """puzzle.jpg wird zum Tausch-Puzzle. In puzzle.txt stehen Titel und Anleitung,
+    alles ab der Zeile "Gelöst:" erscheint erst, wenn das Bild fertig ist."""
+    photo = next((f for f in files if f.suffix.lower() in IMAGE and f.stem.lower() == PUZZLE), None)
+    if not photo:
+        return None
+    title, intro, solved = "Puzzle", [], []
+    if "puzzle.txt" in names:
+        lines = names["puzzle.txt"].read_text(encoding="utf-8").strip().splitlines()
+        if lines and lines[0].startswith("# "):
+            title = lines.pop(0)[2:].strip()
+        target = intro
+        for line in lines:
+            if line.lower().startswith("gelöst:"):
+                target = solved
+                line = line.split(":", 1)[1]
+            target.append(line)
+    return {"title": title, "intro": "\n".join(intro).strip(), "solved": "\n".join(solved).strip(),
+            "image": image_uri(photo)}
+
+
 def build_day(folder, n):
     files = sorted(f for f in folder.iterdir() if not f.name.startswith("."))
     names = {f.name.lower(): f for f in files}
     title, text = read_text(folder)
-    images = [image_uri(f) for f in files if f.suffix.lower() in IMAGE and f.stem.lower() not in FACES]
+    images = [image_uri(f) for f in files
+              if f.suffix.lower() in IMAGE and f.stem.lower() not in FACES and f.stem.lower() != PUZZLE]
     faces = {f.stem.lower(): face_uri(f) for f in files if f.suffix.lower() in IMAGE and f.stem.lower() in FACES}
     audio = [data_uri(AUDIO[f.suffix.lower()], f.read_bytes()) for f in files if f.suffix.lower() in AUDIO]
     coupon = read_coupon(names["gutschein.txt"]) if "gutschein.txt" in names else None
     quiz = read_quiz(names["quiz.txt"], n) if "quiz.txt" in names else None
     game = read_game(names["spiel.txt"], faces, n) if "spiel.txt" in names else None
     coloring = read_coloring(folder / "malbuch") if (folder / "malbuch").is_dir() else None
-    if not (title or text or images or audio or coupon or quiz or game or coloring):
+    puzzle = read_puzzle(files, names)
+    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle):
         return None
     return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
-            "game": game, "coloring": coloring}
+            "game": game, "coloring": coloring, "puzzle": puzzle}
 
 
 def update_version():
@@ -259,7 +284,7 @@ def main():
                   if d.is_dir() and re.fullmatch(r"\d{1,2}", d.name) and 1 <= int(d.name) <= 24)
     for n, folder in days:
         out = OUT / f"{n:02d}.json"
-        newest = max([folder.stat().st_mtime] + [f.stat().st_mtime for f in folder.rglob("*")])
+        newest = max([folder.stat().st_mtime] + [f.stat().st_mtime for f in folder.rglob("*") if not f.name.startswith(".")])
         if not force and out.exists() and out.stat().st_mtime >= newest:
             continue
         day = build_day(folder, n)
