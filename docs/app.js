@@ -159,6 +159,7 @@ function showDay(n, day) {
   if (day.game) body.append(renderGame(day.game));
   if (day.coloring) body.append(renderColoring(day.coloring, day.title, n));
   if (day.puzzle) body.append(window.Puzzle.render(day.puzzle, `puzzle-${n}`));
+  if (day.memory) body.append(window.Memory.render(day.memory, `memory-${n}`));
 
   const dialog = $("#door-dialog");
   dialog.showModal();

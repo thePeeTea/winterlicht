@@ -28,7 +28,7 @@ CHECK = "emma"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
          ".heic": "image/heic", ".webp": "image/webp", ".gif": "image/gif"}
 AUDIO = {".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg"}
-SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt"}
+SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt", "memory.txt"}
 # Gesichter für das Spiel, werden nicht als normale Fotos angezeigt.
 FACES = {"spieler", "geist"}
 # Das Puzzle-Foto wird zerschnitten statt normal angezeigt.
@@ -104,8 +104,8 @@ def image_uri(file):
             return data_uri(IMAGE[ext], file.read_bytes())
 
 
-def face_uri(file):
-    """Schneidet die Mitte quadratisch aus und verkleinert sie auf 256 px."""
+def face_uri(file, size=256):
+    """Schneidet die Mitte quadratisch aus und verkleinert sie auf size Pixel."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "gesicht.jpg"
         try:
@@ -114,7 +114,7 @@ def face_uri(file):
             w, h = (int(re.search(rf"{k}: (\d+)", info).group(1)) for k in ("pixelWidth", "pixelHeight"))
             side = min(w, h)
             subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "85",
-                            "-c", str(side), str(side), "-Z", "256", str(file), "--out", str(out)],
+                            "-c", str(side), str(side), "-Z", str(size), str(file), "--out", str(out)],
                            check=True, capture_output=True)
             return data_uri("image/jpeg", out.read_bytes())
         except (OSError, subprocess.CalledProcessError, AttributeError):
@@ -231,9 +231,15 @@ def read_puzzle(files, names):
     photo = next((f for f in files if f.suffix.lower() in IMAGE and f.stem.lower() == PUZZLE), None)
     if not photo:
         return None
-    title, intro, solved = "Puzzle", [], []
-    if "puzzle.txt" in names:
-        lines = names["puzzle.txt"].read_text(encoding="utf-8").strip().splitlines()
+    title, intro, solved = read_intro(names.get("puzzle.txt"), "Puzzle")
+    return {"title": title, "intro": intro, "solved": solved, "image": image_uri(photo)}
+
+
+def read_intro(file, title):
+    """Liest Titel und Anleitung, alles ab der Zeile "Gelöst:" kommt in solved."""
+    intro, solved = [], []
+    if file:
+        lines = file.read_text(encoding="utf-8").strip().splitlines()
         if lines and lines[0].startswith("# "):
             title = lines.pop(0)[2:].strip()
         target = intro
@@ -242,8 +248,17 @@ def read_puzzle(files, names):
                 target = solved
                 line = line.split(":", 1)[1]
             target.append(line)
-    return {"title": title, "intro": "\n".join(intro).strip(), "solved": "\n".join(solved).strip(),
-            "image": image_uri(photo)}
+    return title, "\n".join(intro).strip(), "\n".join(solved).strip()
+
+
+def read_memory(folder, names):
+    """Fotos aus memory/ werden zu Memory-Paaren (quadratisch zugeschnitten).
+    In memory.txt stehen Titel und Anleitung, ab "Gelöst:" der Text nach dem Spiel."""
+    photos = sorted((f for f in folder.iterdir() if f.suffix.lower() in IMAGE), key=lambda f: f.name)
+    if not photos:
+        return None
+    title, intro, solved = read_intro(names.get("memory.txt"), "Memory")
+    return {"title": title, "intro": intro, "solved": solved, "cards": [face_uri(f, 400) for f in photos]}
 
 
 def build_day(folder, n):
@@ -259,10 +274,11 @@ def build_day(folder, n):
     game = read_game(names["spiel.txt"], faces, n) if "spiel.txt" in names else None
     coloring = read_coloring(folder / "malbuch") if (folder / "malbuch").is_dir() else None
     puzzle = read_puzzle(files, names)
-    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle):
+    memory = read_memory(folder / "memory", names) if (folder / "memory").is_dir() else None
+    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory):
         return None
     return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
-            "game": game, "coloring": coloring, "puzzle": puzzle}
+            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory}
 
 
 def update_version():

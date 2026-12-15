@@ -968,3 +968,78 @@ dialog button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .puzzle-done p:first-child { margin-top: 0; }
 .puzzle-done p:last-child { margin-bottom: 0; }
 @keyframes puzzle-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Memory */
+.memory { margin-top: 18px; }
+.memory-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 8px;
+  margin: 12px 0 8px;
+  perspective: 900px;
+}
+.memory-card {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.memory-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(.2,.8,.3,1);
+}
+.memory-card.flipped .memory-inner { transform: rotateY(180deg); }
+.memory-back, .memory-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.memory-back {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(232, 176, 75, 0.25), transparent 60%),
+    repeating-linear-gradient(45deg, var(--green) 0 8px, var(--green-2) 8px 16px);
+  box-shadow: inset 0 0 0 2px var(--gold-soft), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.memory-back::after { content: "❤"; color: var(--gold); font-size: 1.6rem; }
+.memory-front {
+  transform: rotateY(180deg);
+  background: center / cover no-repeat var(--cream);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.memory-card.flipped { cursor: default; }
+.memory-card.found .memory-front { box-shadow: 0 0 0 3px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.25); }
+.memory-board.solved .memory-card.found .memory-front { animation: memory-pop 0.5s ease both; }
+.memory-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.memory-status { margin: 0; font-weight: 600; font-size: 0.95rem; }
+.memory-again {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.07);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+.memory-again[hidden] { display: none; }
+.memory-done {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  animation: puzzle-in 0.6s ease both;
+}
+.memory-done p:first-child { margin-top: 0; }
+.memory-done p:last-child { margin-bottom: 0; }
+@keyframes memory-pop { 50% { transform: rotateY(180deg) scale(1.06); } }
