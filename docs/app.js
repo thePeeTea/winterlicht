@@ -148,6 +148,7 @@ function showDay(n, day) {
   }
   if (day.title) body.append(el("h2", "", day.title));
   body.append(...paragraphs(day.text));
+  if (day.slider) body.append(window.Slider.render(day.slider));
   for (const src of day.audio || []) {
     const audio = document.createElement("audio");
     audio.controls = true;

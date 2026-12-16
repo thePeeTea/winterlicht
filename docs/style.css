@@ -1043,3 +1043,89 @@ dialog button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2p
 .memory-done p:first-child { margin-top: 0; }
 .memory-done p:last-child { margin-bottom: 0; }
 @keyframes memory-pop { 50% { transform: rotateY(180deg) scale(1.06); } }
+
+/* Foto-Slider */
+.slider { margin: 4px 0 16px; }
+.slider-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--green-2);
+}
+.slider-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.slider-track::-webkit-scrollbar { display: none; }
+.slider-slide {
+  flex: 0 0 100%;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+dialog .slider-slide img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(246, 239, 228, 0.85);
+  color: var(--ink);
+  font: 700 1.6rem/1 "Nunito", sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.slider-arrow.prev { left: 10px; }
+.slider-arrow.next { right: 10px; }
+.slider-arrow:disabled { opacity: 0; pointer-events: none; }
+.slider-counter {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.slider-dots { display: flex; justify-content: center; gap: 7px; margin: 10px 0 4px; }
+.slider-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.slider-dot.active { background: var(--red); transform: scale(1.3); }
+.slider-caption { margin-top: 8px; animation: puzzle-in 0.35s ease both; }
+.slider-caption p:last-child { margin-bottom: 0; }
+.slider-slide { position: relative; overflow: hidden; }
+.slider-blur {
+  position: absolute;
+  inset: -30px;
+  background: center / cover no-repeat;
+  filter: blur(22px) brightness(0.75);
+}
+dialog .slider-slide img { position: relative; }
+.slider-caption { display: grid; animation: none; }
+.slider-text { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.3s ease; }
+.slider-text.active { visibility: visible; opacity: 1; }
+.slider-text p:last-child { margin-bottom: 0; }

@@ -87,7 +87,7 @@ def data_uri(mime, data):
     return f"data:{mime};base64,{b64(data)}"
 
 
-def image_uri(file):
+def image_uri(file, size=1600):
     ext = file.suffix.lower()
     if ext == ".gif":
         return data_uri("image/gif", file.read_bytes())
@@ -96,7 +96,7 @@ def image_uri(file):
         out = Path(tmp) / "bild.jpg"
         try:
             subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82",
-                            "-Z", "1600", str(file), "--out", str(out)],
+                            "-Z", str(size), str(file), "--out", str(out)],
                            check=True, capture_output=True)
             return data_uri("image/jpeg", out.read_bytes())
         except (OSError, subprocess.CalledProcessError):
@@ -251,6 +251,18 @@ def read_intro(file, title):
     return title, "\n".join(intro).strip(), "\n".join(solved).strip()
 
 
+def read_slider(folder):
+    """Fotos aus slider/ werden zum Wisch-Slider, sortiert nach Dateiname.
+    Ein Text mit gleichem Namen (z. B. 01.txt zu 01.jpg) erscheint unter dem Foto."""
+    photos = sorted((f for f in folder.iterdir() if f.suffix.lower() in IMAGE), key=lambda f: f.name)
+    slides = []
+    for photo in photos:
+        note = photo.with_suffix(".txt")
+        caption = note.read_text(encoding="utf-8").strip() if note.exists() else ""
+        slides.append({"image": image_uri(photo, 1400), "caption": caption})
+    return {"slides": slides} if slides else None
+
+
 def read_memory(folder, names):
     """Fotos aus memory/ werden zu Memory-Paaren (quadratisch zugeschnitten).
     In memory.txt stehen Titel und Anleitung, ab "Gelöst:" der Text nach dem Spiel."""
@@ -275,10 +287,11 @@ def build_day(folder, n):
     coloring = read_coloring(folder / "malbuch") if (folder / "malbuch").is_dir() else None
     puzzle = read_puzzle(files, names)
     memory = read_memory(folder / "memory", names) if (folder / "memory").is_dir() else None
-    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory):
+    slider = read_slider(folder / "slider") if (folder / "slider").is_dir() else None
+    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory or slider):
         return None
     return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
-            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory}
+            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory, "slider": slider}
 
 
 def update_version():
