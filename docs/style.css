@@ -1129,3 +1129,50 @@ dialog .slider-slide img { position: relative; }
 .slider-text { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.3s ease; }
 .slider-text.active { visibility: visible; opacity: 1; }
 .slider-text p:last-child { margin-bottom: 0; }
+
+/* Rubbellos */
+.scratch { margin-top: 8px; }
+.scratch-card { position: relative; border-radius: 14px; }
+.scratch-card .ticket { margin: 0; }
+.scratch-card.won .ticket { animation: scratch-pop 0.7s cubic-bezier(.3,.7,.3,1.4) both; }
+.scratch-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 6px 18px rgba(120, 80, 20, 0.35);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.scratch-layer.gone { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.scratch-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scratch-shine::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 35%;
+  left: -50%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  animation: scratch-shine 2.8s ease-in-out 0.6s infinite;
+}
+.scratch-shine.off { opacity: 0; transition: opacity 0.3s ease; }
+.scratch-fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 3; }
+.scratch-flake {
+  position: absolute;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #fbe7a6, #c98d2b);
+}
+.scratch-confetti { position: absolute; width: 13px; height: 8px; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+.scratch-hint { margin: 12px 0 0; text-align: center; font-weight: 700; font-size: 0.95rem; }
+@keyframes scratch-shine { 0% { left: -50%; } 55%, 100% { left: 130%; } }
+@keyframes scratch-pop { 0% { transform: scale(0.96); } 45% { transform: scale(1.04); } 100% { transform: none; } }

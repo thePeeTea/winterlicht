@@ -156,6 +156,7 @@ function showDay(n, day) {
     body.append(audio);
   }
   if (day.coupon) body.append(renderCoupon(day.coupon, n));
+  if (day.scratch) body.append(window.Scratch.render(renderCoupon(day.scratch, n), `scratch-${n}`));
   if (day.quiz) body.append(renderQuiz(day.quiz));
   if (day.game) body.append(renderGame(day.game));
   if (day.coloring) body.append(renderColoring(day.coloring, day.title, n));

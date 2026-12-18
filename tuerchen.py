@@ -28,7 +28,7 @@ CHECK = "emma"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
          ".heic": "image/heic", ".webp": "image/webp", ".gif": "image/gif"}
 AUDIO = {".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg"}
-SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt", "memory.txt"}
+SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt", "memory.txt", "rubbellos.txt"}
 # Gesichter für das Spiel, werden nicht als normale Fotos angezeigt.
 FACES = {"spieler", "geist"}
 # Das Puzzle-Foto wird zerschnitten statt normal angezeigt.
@@ -282,16 +282,18 @@ def build_day(folder, n):
     faces = {f.stem.lower(): face_uri(f) for f in files if f.suffix.lower() in IMAGE and f.stem.lower() in FACES}
     audio = [data_uri(AUDIO[f.suffix.lower()], f.read_bytes()) for f in files if f.suffix.lower() in AUDIO]
     coupon = read_coupon(names["gutschein.txt"]) if "gutschein.txt" in names else None
+    # Rubbellos: ein Gutschein, der erst freigerubbelt werden muss
+    scratch = read_coupon(names["rubbellos.txt"]) if "rubbellos.txt" in names else None
     quiz = read_quiz(names["quiz.txt"], n) if "quiz.txt" in names else None
     game = read_game(names["spiel.txt"], faces, n) if "spiel.txt" in names else None
     coloring = read_coloring(folder / "malbuch") if (folder / "malbuch").is_dir() else None
     puzzle = read_puzzle(files, names)
     memory = read_memory(folder / "memory", names) if (folder / "memory").is_dir() else None
     slider = read_slider(folder / "slider") if (folder / "slider").is_dir() else None
-    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory or slider):
+    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory or slider or scratch):
         return None
     return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
-            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory, "slider": slider}
+            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory, "slider": slider, "scratch": scratch}
 
 
 def update_version():
