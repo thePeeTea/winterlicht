@@ -28,7 +28,7 @@ CHECK = "emma"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
          ".heic": "image/heic", ".webp": "image/webp", ".gif": "image/gif"}
 AUDIO = {".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg"}
-SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt", "memory.txt", "rubbellos.txt"}
+SPECIAL = {"gutschein.txt", "quiz.txt", "spiel.txt", "puzzle.txt", "memory.txt", "rubbellos.txt", "wortsuche.txt"}
 # Gesichter für das Spiel, werden nicht als normale Fotos angezeigt.
 FACES = {"spieler", "geist"}
 # Das Puzzle-Foto wird zerschnitten statt normal angezeigt.
@@ -235,11 +235,12 @@ def read_puzzle(files, names):
     return {"title": title, "intro": intro, "solved": solved, "image": image_uri(photo)}
 
 
-def read_intro(file, title):
+def read_intro(file, title, lines=None):
     """Liest Titel und Anleitung, alles ab der Zeile "Gelöst:" kommt in solved."""
     intro, solved = [], []
-    if file:
-        lines = file.read_text(encoding="utf-8").strip().splitlines()
+    if file or lines is not None:
+        if lines is None:
+            lines = file.read_text(encoding="utf-8").strip().splitlines()
         if lines and lines[0].startswith("# "):
             title = lines.pop(0)[2:].strip()
         target = intro
@@ -261,6 +262,29 @@ def read_slider(folder):
         caption = note.read_text(encoding="utf-8").strip() if note.exists() else ""
         slides.append({"image": image_uri(photo, 1400), "caption": caption})
     return {"slides": slides} if slides else None
+
+
+def read_wordsearch(file):
+    """wortsuche.txt: Titel, Anleitung, die Wörter als "- Wort: Hinweis" (oder "Wörter: A, B, C")
+    und ab "Gelöst:" der Text danach."""
+    lines = file.read_text(encoding="utf-8").strip().splitlines()
+    labels, hints, rest = [], [], []
+    for line in lines:
+        if line.lower().startswith("wörter:"):
+            labels += [w.strip() for w in line.split(":", 1)[1].split(",") if w.strip()]
+            hints += [""] * (len(labels) - len(hints))
+        elif line.startswith("- "):
+            # "- Wort: Hinweis" (der Hinweis ist optional)
+            word, _, hint = line[2:].partition(":")
+            labels.append(word.strip())
+            hints.append(hint.strip())
+        else:
+            rest.append(line)
+    title, intro, solved = read_intro(None, "Wortsuche", rest)
+    words = [re.sub(r"[^A-ZÄÖÜ]", "", w.upper().replace("ß", "SS")) for w in labels]
+    if not words or not all(words):
+        sys.exit(f"  ! {file}: Zeile \"Wörter: …\" fehlt oder enthält leere Wörter")
+    return {"title": title, "intro": intro, "solved": solved, "words": words, "labels": labels, "hints": hints}
 
 
 def read_memory(folder, names):
@@ -290,10 +314,11 @@ def build_day(folder, n):
     puzzle = read_puzzle(files, names)
     memory = read_memory(folder / "memory", names) if (folder / "memory").is_dir() else None
     slider = read_slider(folder / "slider") if (folder / "slider").is_dir() else None
-    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory or slider or scratch):
+    wordsearch = read_wordsearch(names["wortsuche.txt"]) if "wortsuche.txt" in names else None
+    if not (title or text or images or audio or coupon or quiz or game or coloring or puzzle or memory or slider or scratch or wordsearch):
         return None
     return {"title": title, "text": text, "images": images, "audio": audio, "coupon": coupon, "quiz": quiz,
-            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory, "slider": slider, "scratch": scratch}
+            "game": game, "coloring": coloring, "puzzle": puzzle, "memory": memory, "slider": slider, "scratch": scratch, "wordsearch": wordsearch}
 
 
 def update_version():

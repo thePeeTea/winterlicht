@@ -1176,3 +1176,88 @@ dialog .slider-slide img { position: relative; }
 .scratch-hint { margin: 12px 0 0; text-align: center; font-weight: 700; font-size: 0.95rem; }
 @keyframes scratch-shine { 0% { left: -50%; } 55%, 100% { left: 130%; } }
 @keyframes scratch-pop { 0% { transform: scale(0.96); } 45% { transform: scale(1.04); } 100% { transform: none; } }
+
+/* Wortsuchrätsel */
+.ws { margin-top: 8px; }
+.ws-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--size), 1fr);
+  margin: 12px 0 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fffaf1;
+  box-shadow: inset 0 0 0 2px rgba(44, 106, 72, 0.25);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.ws-cell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-weight: 800;
+  font-size: clamp(0.85rem, 4.2vw, 1.15rem);
+  color: var(--ink);
+}
+.ws-cell.start { color: var(--red); }
+.ws-marks { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); pointer-events: none; }
+.ws-marks line { stroke-linecap: round; stroke-width: 0.78; }
+.ws-select { stroke: rgba(192, 53, 43, 0.3); transition: opacity 0.3s ease; }
+.ws-select.miss { stroke: rgba(120, 120, 120, 0.3); opacity: 0; }
+.ws-found { opacity: 0.55; }
+.ws-found.pop { animation: ws-pop 0.45s ease both; }
+.ws-board.solved .ws-found { animation: ws-glow 1.2s ease 0.2s both; }
+.ws-status { margin: 0 0 8px; font-weight: 700; font-size: 0.95rem; }
+.ws-words { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ws-words li { display: flex; }
+.ws-words li.hint { flex-basis: 100%; }
+.ws-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+.ws-chip:disabled { cursor: default; }
+.ws-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--cream);
+  font-size: 0.72rem;
+}
+.ws-words li.hint .ws-chip { border-radius: 12px; background: var(--gold-soft); font-weight: 600; line-height: 1.35; padding: 8px 12px; }
+.ws-more { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.6); font-size: 0.75rem; font-weight: 800; }
+.ws-words li.open .ws-chip { background: rgba(0, 0, 0, 0.1); }
+.ws-words li.found .ws-chip { background: var(--chip); text-decoration: line-through; text-decoration-thickness: 2px; }
+.ws-help { margin: 10px 0 0; font-size: 0.85rem; opacity: 0.75; }
+.ws-help[hidden] { display: none; }
+.ws-done {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  animation: puzzle-in 0.6s ease both;
+}
+.ws-done p:first-child { margin-top: 0; }
+.ws-done p:last-child { margin-bottom: 0; }
+@keyframes ws-pop { from { opacity: 0; stroke-width: 1.1; } }
+@keyframes ws-glow { 50% { opacity: 0.85; } }
